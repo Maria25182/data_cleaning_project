@@ -1,0 +1,14 @@
+id,nombre,fecha,monto,categoria,email
+1,juan pérez,2024-01-15,1500.0,ventas,juan@email.com
+2,maría lópez,2024-02-20,2300.5,marketing,maria@email.com
+4,ana torres,2024-04-05,800.0,finanzas,ana@email.com
+6,lucía vargas,2024-05-12,3400.0,finanzas,lucia@email.com
+7,,2024-06-01,900.0,ventas,
+2,maría lópez,2024-02-20,2300.5,marketing,maria@email.com
+8,roberto silva,2024-07-19,150.75,marketing,roberto@email.com
+9,carmen díaz,2024-08-30,99999999.0,ventas,carmen@email.com
+1,juan pérez,2024-01-15,1500.0,ventas,juan@email.com
+11,miguel ángel,2024-09-14,4500.0,ventas,miguel@email.com
+13,diego castro,2024-11-03,780.0,marketing,diego@email.com
+14,isabel ramos,2024-12-17,2100.0,finanzas,isabel@email.com
+15,fernando vega,2024-03-28,330.0,ventas,fernando@email.com

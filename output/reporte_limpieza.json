@@ -1,0 +1,38 @@
+{
+  "fecha_ejecucion": "2026-04-23T15:35:16.703993",
+  "total_registros_iniciales": 17,
+  "total_registros_finales": 13,
+  "reglas_aplicadas": {
+    "R1_nulos_obligatorios": {
+      "descripcion": "Eliminar registros con nulos en campos obligatorios",
+      "campos": [
+        "id",
+        "fecha"
+      ],
+      "registros_eliminados": 1
+    },
+    "R2_normalizacion_textos": {
+      "descripcion": "Normalizar textos (minúsculas y sin espacios)",
+      "columnas_afectadas": [
+        "nombre",
+        "fecha",
+        "categoria",
+        "email"
+      ],
+      "registros_afectados": 16
+    },
+    "R4_conversion_tipos": {
+      "descripcion": "Validar y convertir tipos de datos",
+      "registros_eliminados_fecha_invalida": 1,
+      "registros_eliminados_monto_invalido": 0
+    },
+    "R5_rangos_validos": {
+      "descripcion": "Filtrar valores fuera de rango (solo mínimo aplicado; máximo no validado — deuda técnica)",
+      "min_monto": 0,
+      "max_monto_configurado": 1000000,
+      "max_monto_aplicado": false,
+      "registros_eliminados": 2
+    }
+  },
+  "registros_eliminados_total": 4
+}

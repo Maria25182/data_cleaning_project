@@ -1,0 +1,18 @@
+id,nombre,fecha,monto,categoria,email
+1,Juan Pérez,2024-01-15,1500.00,ventas,juan@email.com
+2,  María López  ,2024-02-20,2300.50,MARKETING,maria@email.com
+3,Carlos Ruiz,2024-03-10,-500.00,ventas,carlos@email.com
+4,Ana Torres,2024-04-05,800.00,finanzas,ana@email.com
+5,Pedro Gómez,fecha_invalida,1200.00,ventas,pedro@email.com
+6,  Lucía Vargas,2024-05-12,3400.00,FINANZAS,lucia@email.com
+7,,2024-06-01,900.00,ventas,
+2,  María López  ,2024-02-20,2300.50,MARKETING,maria@email.com
+8,Roberto Silva,2024-07-19,150.75,marketing,roberto@email.com
+9,Carmen Díaz,2024-08-30,99999999.00,ventas,carmen@email.com
+10,Sofía Reyes,,600.00,finanzas,sofia@email.com
+1,Juan Pérez,2024-01-15,1500.00,ventas,juan@email.com
+11,Miguel Ángel,2024-09-14,4500.00,VENTAS,miguel@email.com
+12,Elena Mora,2024-10-22,-200.00,finanzas,elena@email.com
+13,  Diego Castro ,2024-11-03,780.00,marketing,diego@email.com
+14,Isabel Ramos,2024-12-17,2100.00,finanzas,isabel@email.com
+15,Fernando Vega,2024-03-28,330.00,ventas,fernando@email.com
