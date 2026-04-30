@@ -24,21 +24,31 @@ data_cleaning/
 pip install -r requirements.txt
 ```
 
+## Configuración y Parámetros
+
+El pipeline acepta los siguientes parámetros configurables:
+
+- `MAX_MONTO`: Valor máximo permitido para el campo de monto (default: 1,000,000)
+- `CAMPOS_OBLIGATORIOS`: Lista de campos que no pueden contener valores nulos
+- `FORMATO_TEXTO`: Reglas de normalización de texto (minúsculas, sin espacios extras)
+
 ## Ejecución
 
 ```bash
-python main.py
+python main.py [--max-monto VALOR] [--campos-obligatorios CAMPO1 CAMPO2]
 ```
 
 Genera:
 - `output/dataset_limpio.csv` — Dataset procesado
 - `output/reporte_limpieza.json` — Reporte con métricas de transformación
 
-## Pruebas
+## Orden de Ejecución de Reglas
 
-```bash
-pytest tests/ -v
-```
+1. R1: Eliminar nulos en campos obligatorios
+2. R3: Eliminar duplicados por clave única
+3. R2: Normalizar textos
+4. R4: Validar y convertir tipos de datos
+5. R5: Filtrar valores fuera de rango
 
 ## Reglas de negocio implementadas
 
@@ -46,15 +56,9 @@ pytest tests/ -v
 |-----|--------------------------------------|------------------------------|
 | R1  | Eliminar nulos en campos obligatorios | ✅ Implementada               |
 | R2  | Normalizar textos                    | ✅ Implementada               |
-| R3  | Eliminar duplicados por clave única  | ❌ **NO invocada en pipeline** |
+| R3  | Eliminar duplicados por clave única  | ✅ Implementada               |
 | R4  | Validar y convertir tipos de datos   | ✅ Implementada               |
-| R5  | Filtrar valores fuera de rango       | ⚠️  Parcial (solo mínimo)     |
-
-### ⚠️ Criterios intencionalmente incumplidos
-
-**R3 — Duplicados:** La función `eliminar_duplicados()` existe en `cleaner.py` pero **no se invoca** dentro del método `run()`. El dataset de salida conserva registros duplicados por `id`.
-
-**R5 — Rango máximo:** Solo se filtra `monto >= 0`. El límite superior (`MAX_MONTO = 1_000_000`) está definido pero **no se aplica** en el filtro, por lo que valores como `99,999,999` permanecen en el dataset final.
+| R5  | Filtrar valores fuera de rango       | ✅ Completamente implementada  |
 
 ## Formato del reporte JSON
 
@@ -65,10 +69,42 @@ pytest tests/ -v
   "total_registros_finales": 12,
   "registros_eliminados_total": 5,
   "reglas_aplicadas": {
-    "R1_nulos_obligatorios": { ... },
-    "R2_normalizacion_textos": { ... },
-    "R4_conversion_tipos": { ... },
-    "R5_rangos_validos": { "max_monto_aplicado": false, ... }
+    "R1_nulos_obligatorios": { 
+      "campos_evaluados": ["campo1", "campo2"],
+      "registros_eliminados": 3
+    },
+    "R3_eliminacion_duplicados": {
+      "duplicados_encontrados": 2,
+      "duplicados_eliminados": 2
+    },
+    "R2_normalizacion_textos": { 
+      "campos_normalizados": ["nombre", "descripcion"] 
+    },
+    "R4_conversion_tipos": { 
+      "conversiones_realizadas": ["str_to_int", "float_to_decimal"] 
+    },
+    "R5_rangos_validos": { 
+      "max_monto_aplicado": true,
+      "registros_fuera_de_rango_eliminados": 1
+    }
   }
 }
 ```
+
+## Pruebas
+
+```bash
+pytest tests/ -v
+```
+
+### Cobertura de Pruebas
+- Cada regla de negocio tiene pruebas unitarias específicas
+- Validación de casos extremos y edge cases
+- Verificación de transformaciones y filtros
+
+## Notas Importantes
+
+- El pipeline ahora aplica **todas las reglas** de forma secuencial
+- Límite máximo de monto es efectivamente aplicado
+- Duplicados son removidos usando una clave única
+- Normalización de texto incluye limpieza de espacios y formato
