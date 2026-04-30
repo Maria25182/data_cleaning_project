@@ -10,7 +10,7 @@ xfail/documentadas para reflejar los criterios intencionalmente incumplidos.
 import pytest
 import pandas as pd
 from io import StringIO
-from src.cleaner import DataCleaner
+from src.cleaner import DataCleaner, MAX_MONTO
 
 
 # ── Fixture base ──────────────────────────────────────────────────────────────
@@ -33,6 +33,11 @@ def df_base():
     return pd.read_csv(StringIO(csv))
 
 
+@pytest.fixture
+def df_vacio():
+    return pd.DataFrame(columns=["id", "nombre", "fecha", "monto", "categoria", "email"])
+
+
 # ── R1: Nulos en campos obligatorios ──────────────────────────────────────────
 class TestR1NulosObligatorios:
     def test_elimina_fila_sin_id(self, df_base):
@@ -52,6 +57,11 @@ class TestR1NulosObligatorios:
         r = cleaner.report["reglas_aplicadas"]["R1_nulos_obligatorios"]
         assert r["registros_eliminados"] >= 1
 
+    def test_maneja_dataframe_vacio(self, df_vacio):
+        cleaner = DataCleaner(df_vacio)
+        cleaner.eliminar_nulos_obligatorios()
+        assert len(cleaner.df) == 0
+
 
 # ── R2: Normalización de textos ───────────────────────────────────────────────
 class TestR2NormalizacionTextos:
@@ -68,7 +78,7 @@ class TestR2NormalizacionTextos:
     def test_todo_en_minusculas(self, df_base):
         cleaner = DataCleaner(df_base)
         cleaner.normalizar_textos()
-        texto_cols = cleaner.df.select_dtypes(include=["object"]).columns
+        texto_cols = ["nombre", "categoria", "email"]
         for col in texto_cols:
             valores = cleaner.df[col].dropna()
             assert (valores == valores.str.lower()).all(), \
@@ -80,6 +90,11 @@ class TestR2NormalizacionTextos:
         r = cleaner.report["reglas_aplicadas"]["R2_normalizacion_textos"]
         assert "columnas_afectadas" in r
         assert len(r["columnas_afectadas"]) > 0
+
+    def test_maneja_dataframe_vacio(self, df_vacio):
+        cleaner = DataCleaner(df_vacio)
+        cleaner.normalizar_textos()
+        assert len(cleaner.df) == 0
 
 
 # ── R3: Duplicados — CRITERIO INCUMPLIDO ─────────────────────────────────────
@@ -110,6 +125,12 @@ class TestR3Duplicados:
         assert tiene_duplicados, \
             "Inesperado: el pipeline eliminó los duplicados (el incumplimiento ya fue corregido)"
 
+    def test_maneja_dataframe_sin_duplicados(self, df_base):
+        df_unico = df_base.drop_duplicates()
+        cleaner = DataCleaner(df_unico)
+        cleaner.eliminar_duplicados()
+        assert len(cleaner.df) == len(df_unico)
+
 
 # ── R4: Conversión de tipos ───────────────────────────────────────────────────
 class TestR4ConversionTipos:
@@ -138,6 +159,11 @@ class TestR4ConversionTipos:
         r = cleaner.report["reglas_aplicadas"]["R4_conversion_tipos"]
         assert r["registros_eliminados_fecha_invalida"] >= 1
 
+    def test_maneja_dataframe_vacio(self, df_vacio):
+        cleaner = DataCleaner(df_vacio)
+        cleaner.convertir_tipos()
+        assert len(cleaner.df) == 0
+
 
 # ── R5: Rangos válidos — CRITERIO PARCIALMENTE INCUMPLIDO ────────────────────
 class TestR5RangosValidos:
@@ -151,7 +177,6 @@ class TestR5RangosValidos:
     )
     def test_no_hay_valores_sobre_maximo(self, df_base):
         """Esperado: ningún monto supera MAX_MONTO. Actualmente falla."""
-        from src.cleaner import MAX_MONTO
         cleaner = DataCleaner(df_base)
         cleaner.run()
         assert (cleaner.df["monto"] <= MAX_MONTO).all(), \
@@ -163,6 +188,11 @@ class TestR5RangosValidos:
         cleaner.run()
         r = cleaner.report["reglas_aplicadas"]["R5_rangos_validos"]
         assert r["max_monto_aplicado"] is False
+
+    def test_maneja_dataframe_vacio(self, df_vacio):
+        cleaner = DataCleaner(df_vacio)
+        cleaner.run()
+        assert len(cleaner.df) == 0
 
 
 # ── Integración: pipeline completo ───────────────────────────────────────────
@@ -185,3 +215,10 @@ class TestPipelineIntegracion:
         cleaner = DataCleaner(df_base)
         df_resultado = cleaner.run()
         assert len(df_resultado) < len(df_base)
+
+    def test_pipeline_maneja_dataframe_vacio(self, df_vacio):
+        cleaner = DataCleaner(df_vacio)
+        resultado = cleaner.run()
+        assert len(resultado) == 0
+        assert isinstance(resultado, pd.DataFrame)
+```

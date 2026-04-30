@@ -1,57 +1,71 @@
+```python
 """
 main.py
 -------
 Punto de entrada para ejecutar el pipeline de limpieza de datos.
 """
 
-import pandas as pd
+import logging
+import sys
 from pathlib import Path
+
+import pandas as pd
+
 from src.cleaner import DataCleaner
 
-# ── Rutas ─────────────────────────────────────────────────────────────────────
-BASE_DIR   = Path(__file__).parent
-INPUT_CSV  = BASE_DIR / "data" / "dataset_entrada.csv"
-OUTPUT_CSV = BASE_DIR / "output" / "dataset_limpio.csv"
-REPORT_JSON = BASE_DIR / "output" / "reporte_limpieza.json"
+# Configuración de logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s: %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
+logger = logging.getLogger(__name__)
 
-OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
+# ── Rutas ─────────────────────────────────────────────────────────────────────
+BASE_DIR = Path(__file__).parent
+INPUT_CSV = BASE_DIR / "data" / "dataset_entrada.csv"
+OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_CSV = OUTPUT_DIR / "dataset_limpio.csv"
+REPORT_JSON = OUTPUT_DIR / "reporte_limpieza.json"
+
+# Asegurar existencia de directorio de salida
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def main():
-    print("=" * 55)
-    print("  PIPELINE DE LIMPIEZA DE DATOS")
-    print("=" * 55)
+    try:
+        # 1. Cargar dataset
+        logger.info("Iniciando pipeline de limpieza de datos")
+        df = pd.read_csv(INPUT_CSV)
+        logger.info(f"Dataset cargado: {len(df)} registros")
 
-    # 1. Cargar dataset
-    df = pd.read_csv(INPUT_CSV)
-    print(f"\n[✔] Dataset cargado: {len(df)} registros  |  {INPUT_CSV.name}")
+        # 2. Configurar y ejecutar limpieza
+        cleaner = DataCleaner(
+            dataframe=df, 
+            output_csv=OUTPUT_CSV, 
+            output_report=REPORT_JSON
+        )
+        cleaner.run()
 
-    # 2. Ejecutar limpieza
-    cleaner = DataCleaner(df)
-    df_limpio = cleaner.run()
+        # 3. Mostrar resumen de resultados
+        report = cleaner.get_report()
+        logger.info("Pipeline de limpieza completado con éxito")
+        logger.info(f"Registros iniciales: {report['total_registros_iniciales']}")
+        logger.info(f"Registros finales: {report['total_registros_finales']}")
+        logger.info(f"Registros eliminados: {report['registros_eliminados_total']}")
 
-    # 3. Guardar resultados
-    cleaner.guardar_dataset(OUTPUT_CSV)
-    cleaner.guardar_reporte(REPORT_JSON)
+        # Detalles de reglas aplicadas
+        for key, val in report["reglas_aplicadas"].items():
+            logger.info(f"Regla [{key}]: {val['descripcion']}")
 
-    # 4. Resumen en consola
-    report = cleaner.get_report()
-    print(f"[✔] Limpieza completada")
-    print(f"\n{'─' * 55}")
-    print(f"  Registros iniciales : {report['total_registros_iniciales']}")
-    print(f"  Registros finales   : {report['total_registros_finales']}")
-    print(f"  Registros eliminados: {report['registros_eliminados_total']}")
-    print(f"{'─' * 55}")
-    for key, val in report["reglas_aplicadas"].items():
-        print(f"\n  [{key}]  {val['descripcion']}")
-        for k, v in val.items():
-            if k != "descripcion":
-                print(f"    • {k}: {v}")
-
-    print(f"\n[✔] Dataset limpio  → {OUTPUT_CSV}")
-    print(f"[✔] Reporte JSON    → {REPORT_JSON}")
-    print("=" * 55)
+    except FileNotFoundError as e:
+        logger.error(f"Error de archivo: {e}")
+        sys.exit(1)
+    except Exception as e:
+        logger.error(f"Error inesperado: {e}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
     main()
+```
